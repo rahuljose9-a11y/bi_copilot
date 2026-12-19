@@ -1,0 +1,46 @@
+# Metric Definitions (v1.0)
+
+Data: AdventureWorks Data Warehouse sample data (not real company data).
+Coverage: July 2017 – May 2020. Complete calendar years: 2018, 2019 only.
+Channel: CONFIRM (appears to be reseller sales only).
+Currency: CONFIRM (assumed USD, no conversion).
+
+## Approved objects
+| View | Grain |
+|---|---|
+| gold_sales_by_region_month | month x region (region_group, country, region) |
+| gold_sales_by_category_month | month x category x subcategory |
+| gold_sales_by_salesperson_month | month x salesperson |
+The bridge table is not approved for analysis.
+
+## Metrics
+| Metric | Formula | Notes |
+|---|---|---|
+| Sales | SUM(total_sales) | CONFIRM: excludes tax and freight |
+| Cost | SUM(total_cost) | Standard cost of goods sold |
+| Gross profit | SUM(total_profit) | = sales - cost |
+| Gross margin % | SUM(total_profit) / SUM(total_sales) * 100 | Never average margin_pct |
+| Units | SUM(units) | |
+| Orders | SUM(orders) | Only valid within the view's own grain (see rules) |
+| Average order value | SUM(total_sales) / SUM(orders) | Use gold_sales_by_region_month only |
+
+## Date rules
+- order_month is the first day of the month of the order date.
+- "Latest complete year" = 2019. "Latest month" = May 2020; CONFIRM if partial.
+- Year-over-year comparisons must only use periods present in both years.
+  State when a year or month is partial.
+
+## Rules the copilot must follow
+1. Never sum orders across categories or subcategories; orders can overlap.
+2. Never average margin_pct; recompute from profit and sales.
+3. Never join the salesperson view to the region view.
+4. Sales by salesperson within a region cannot be answered.
+5. No customer, product-level (below subcategory) or channel data is available.
+   Say so instead of guessing.
+6. Negative margins reflect sales priced below standard cost; report them as
+   measured, and do not attribute causes the data cannot show.
+7. Every answer states the date range used.
+
+## Known limitations
+- Sample data; do not present as real company performance.
+- No returns, budgets, targets or customer attributes.
