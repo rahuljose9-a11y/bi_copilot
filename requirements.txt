@@ -1,0 +1,9 @@
+
+streamlit
+openai
+sqlglot
+databricks-sql-connector
+pandas
+numpy
+plotly
+requests
